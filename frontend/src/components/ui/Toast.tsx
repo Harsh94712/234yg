@@ -32,7 +32,13 @@ export const useToastStore = create<ToastStore>((set) => ({
     set((state) => ({
       toasts: [
         ...state.toasts.slice(-4), // keep max 5 including the new one
-        { ...toast, id: crypto.randomUUID() },
+        {
+          ...toast,
+          // Some production environments lack crypto.randomUUID
+          id:
+            (globalThis.crypto as Crypto | undefined)?.randomUUID?.() ??
+            `toast_${Date.now()}_${Math.random().toString(16).slice(2)}`,
+        },
       ],
     })),
   removeToast: (id) =>

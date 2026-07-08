@@ -13,7 +13,26 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
+const requiredKeys: (keyof typeof firebaseConfig)[] = [
+  'apiKey',
+  'authDomain',
+  'projectId',
+  'storageBucket',
+  'messagingSenderId',
+  'appId',
+  'measurementId',
+];
+
+for (const key of requiredKeys) {
+  if (!firebaseConfig[key]) {
+    throw new Error(
+      `Firebase env var missing: ${String(key)} (check Vercel env vars for VITE_FIREBASE_*).`,
+    );
+  }
+}
+
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+
 
 export const firebaseAuth = getAuth(app);
 export const firestore = getFirestore(app);
